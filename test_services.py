@@ -4,21 +4,30 @@ from src.services.persona_service import PersonaService
 from src.services.paciente_service import PacienteService
 from src.services.profesional_service import ProfesionalService
 from src.services.especialidad_service import EspecialidadService
+from src.services.tipo_consulta_service import TipoConsultaService
+from src.services.profesional_especialidad_service import ProfesionalEspecialidadService
+from src.services.turno_service import TurnoService
 
 
 def main():
 
     with SessionLocal() as db:
 
-        personas = PersonaService(db)
-        pacientes = PacienteService(db)
-        profesionales = ProfesionalService(db)
-        especialidades = EspecialidadService(db)
+        servicios = {
+            "Personas": PersonaService(db),
+            "Pacientes": PacienteService(db),
+            "Profesionales": ProfesionalService(db),
+            "Especialidades": EspecialidadService(db),
+            "Tipos de consulta": TipoConsultaService(db),
+            "Profesional especialidad": ProfesionalEspecialidadService(db),
+            "Turnos": TurnoService(db)
+        }
 
-        print("Personas:", len(personas.get_all()))
-        print("Pacientes:", len(pacientes.get_all()))
-        print("Profesionales:", len(profesionales.get_all()))
-        print("Especialidades:", len(especialidades.get_all()))
+        for nombre, servicio in servicios.items():
+
+            registros = servicio.get_all()
+
+            print(f"{nombre}: {len(registros)}")
 
 
 if __name__ == "__main__":
