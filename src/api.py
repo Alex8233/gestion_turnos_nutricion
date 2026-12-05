@@ -1,11 +1,21 @@
 from fastapi import FastAPI, Depends, HTTPException
+
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.config.database import get_db
 from src.config.error_handlers import register_error_handlers
+
 from src.routers.auth_router import router as auth_router
+from src.routers.persona_router import router as persona_router
+from src.routers.paciente_router import router as paciente_router
+from src.routers.profesional_router import router as profesional_router
+from src.routers.especialidad_router import router as especialidad_router
+from src.routers.tipo_consulta_router import router as tipo_consulta_router
+from src.routers.profesional_especialidad_router import (
+    router as profesional_especialidad_router
+)
 
 
 app = FastAPI(
@@ -17,7 +27,14 @@ app = FastAPI(
 
 register_error_handlers(app)
 
+
 app.include_router(auth_router)
+app.include_router(persona_router)
+app.include_router(paciente_router)
+app.include_router(profesional_router)
+app.include_router(especialidad_router)
+app.include_router(tipo_consulta_router)
+app.include_router(profesional_especialidad_router)
 
 
 @app.get("/")
@@ -30,6 +47,7 @@ def inicio():
 
 @app.get("/health")
 def health_check(db: Session = Depends(get_db)):
+
     try:
         db.execute(text("SELECT 1"))
 
