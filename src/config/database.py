@@ -4,19 +4,36 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
-# Carga las variables del archivo .env
+# Cargar variables de entorno
 load_dotenv()
 
-# Obtiene la cadena de conexión
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-# Comprueba que exista la variable de entorno
 if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL no está configurada")
 
-# Crea el motor de conexión con PostgreSQL
+# Motor de conexión
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
     connect_args={"sslmode": "require"}
 )
+
+# Configuración de sesiones
+SessionLocal = sessionmaker(
+    bind=engine,
+    autoflush=False,
+    autocommit=False
+)
+
+# Clase base para los modelos
+class Base(DeclarativeBase):
+    pass
+
+# Obtener una sesión de base de datos
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
