@@ -1,0 +1,24 @@
+# Entorno virtual
+.venv/
+
+# Credenciales y variables de entorno
+.env
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+
+# Testing y cobertura
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Herramientas de análisis
+.mypy_cache/
+.ruff_cache/
+
+# Configuración local del editor
+.vscode/
+
+# Archivos de registro
+*.log
