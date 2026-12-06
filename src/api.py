@@ -16,6 +16,9 @@ from src.routers.tipo_consulta_router import router as tipo_consulta_router
 from src.routers.profesional_especialidad_router import (
     router as profesional_especialidad_router
 )
+from src.routers.turno_router import router as turno_router
+from src.routers.prestacion_router import router as prestacion_router
+from src.routers.pago_router import router as pago_router
 
 
 app = FastAPI(
@@ -35,6 +38,9 @@ app.include_router(profesional_router)
 app.include_router(especialidad_router)
 app.include_router(tipo_consulta_router)
 app.include_router(profesional_especialidad_router)
+app.include_router(turno_router)
+app.include_router(prestacion_router)
+app.include_router(pago_router)
 
 
 @app.get("/")
