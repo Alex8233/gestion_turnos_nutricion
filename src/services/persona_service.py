@@ -102,3 +102,34 @@ class PersonaService(BaseService):
             raise ConflictError(
                 "No se pudo actualizar la persona"
             ) from error
+
+    def delete(self, id_persona: int) -> Persona:
+
+        persona = self.get_by_id(id_persona)
+
+        persona = self.repository.soft_delete(persona)
+
+        self.commit()
+        self.db.refresh(persona)
+
+        return persona
+
+    def restore(self, id_persona: int) -> Persona:
+
+        persona = self.repository.get_by_id(
+            id_persona,
+            include_inactive=True
+        )
+
+        if persona is None:
+            raise NotFoundError("Persona no encontrada")
+
+        if persona.is_active:
+            raise ConflictError("La persona ya se encuentra activa")
+
+        persona = self.repository.restore(persona)
+
+        self.commit()
+        self.db.refresh(persona)
+
+        return persona
