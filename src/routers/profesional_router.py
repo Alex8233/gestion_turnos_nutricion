@@ -70,3 +70,23 @@ def actualizar_profesional(
         id_profesional,
         data
     )
+@router.delete(
+    "/{id_profesional}",
+    response_model=ProfesionalResponse
+)
+def eliminar_profesional(
+    id_profesional: int,
+    db: Session = Depends(get_db)
+):
+    return ProfesionalService(db).delete(id_profesional)
+
+
+@router.patch(
+    "/{id_profesional}/restore",
+    response_model=ProfesionalResponse
+)
+def restaurar_profesional(
+    id_profesional: int,
+    db: Session = Depends(get_db)
+):
+    return ProfesionalService(db).restore(id_profesional)
