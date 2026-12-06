@@ -52,3 +52,25 @@ def crear_paciente(
     db: Session = Depends(get_db)
 ):
     return PacienteService(db).create(data)
+
+
+@router.delete(
+    "/{id_paciente}",
+    response_model=PacienteResponse
+)
+def eliminar_paciente(
+    id_paciente: int,
+    db: Session = Depends(get_db)
+):
+    return PacienteService(db).delete(id_paciente)
+
+
+@router.patch(
+    "/{id_paciente}/restore",
+    response_model=PacienteResponse
+)
+def restaurar_paciente(
+    id_paciente: int,
+    db: Session = Depends(get_db)
+):
+    return PacienteService(db).restore(id_paciente)
