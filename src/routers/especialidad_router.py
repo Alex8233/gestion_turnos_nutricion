@@ -70,3 +70,23 @@ def actualizar_especialidad(
         id_especialidad,
         data
     )
+@router.delete(
+    "/{id_especialidad}",
+    response_model=EspecialidadResponse
+)
+def eliminar_especialidad(
+    id_especialidad: int,
+    db: Session = Depends(get_db)
+):
+    return EspecialidadService(db).delete(id_especialidad)
+
+
+@router.patch(
+    "/{id_especialidad}/restore",
+    response_model=EspecialidadResponse
+)
+def restaurar_especialidad(
+    id_especialidad: int,
+    db: Session = Depends(get_db)
+):
+    return EspecialidadService(db).restore(id_especialidad)

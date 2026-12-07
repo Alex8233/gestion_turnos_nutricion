@@ -70,3 +70,23 @@ def actualizar_tipo_consulta(
         id_tipo_consulta,
         data
     )
+@router.delete(
+    "/{id_tipo_consulta}",
+    response_model=TipoConsultaResponse
+)
+def eliminar_tipo_consulta(
+    id_tipo_consulta: int,
+    db: Session = Depends(get_db)
+):
+    return TipoConsultaService(db).delete(id_tipo_consulta)
+
+
+@router.patch(
+    "/{id_tipo_consulta}/restore",
+    response_model=TipoConsultaResponse
+)
+def restaurar_tipo_consulta(
+    id_tipo_consulta: int,
+    db: Session = Depends(get_db)
+):
+    return TipoConsultaService(db).restore(id_tipo_consulta)
