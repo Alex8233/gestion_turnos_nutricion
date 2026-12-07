@@ -114,6 +114,14 @@ function mostrarSeccion(nombre) {
   if (nombre === "turnos") {
     cargarTurnos();
   }
+
+  if (nombre === "prestaciones") {
+    cargarPrestaciones();
+  }
+
+  if (nombre === "pagos") {
+    cargarPagos();
+  }
 }
 
 document.querySelectorAll(".sidebar-menu button").forEach((boton) => {
