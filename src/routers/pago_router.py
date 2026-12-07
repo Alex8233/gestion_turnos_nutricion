@@ -4,7 +4,9 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from src.config.database import get_db
-from src.config.dependencies import require_admin
+from src.config.dependencies import get_current_user
+
+from src.models.user import User
 
 from src.schemas.pago import (
     PagoCreate,
@@ -16,8 +18,7 @@ from src.services.pago_service import PagoService
 
 router = APIRouter(
     prefix="/pagos",
-    tags=["Pagos"],
-    dependencies=[Depends(require_admin)]
+    tags=["Pagos"]
 )
 
 
@@ -28,9 +29,12 @@ router = APIRouter(
 def listar_pagos(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=100),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
-    return PagoService(db).get_all(skip, limit)
+    return PagoService(db, current_user).get_all(
+        skip, limit
+    )
 
 
 @router.get(
@@ -39,9 +43,12 @@ def listar_pagos(
 )
 def obtener_pago(
     id_pago: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
-    return PagoService(db).get_by_id(id_pago)
+    return PagoService(db, current_user).get_by_id(
+        id_pago
+    )
 
 
 @router.get(
@@ -50,9 +57,10 @@ def obtener_pago(
 )
 def pagos_por_prestacion(
     id_prestacion: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
-    return PagoService(db).get_by_prestacion(
+    return PagoService(db, current_user).get_by_prestacion(
         id_prestacion
     )
 
@@ -62,10 +70,11 @@ def pagos_por_prestacion(
 )
 def obtener_saldo(
     id_prestacion: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ) -> dict[str, int | Decimal]:
 
-    saldo = PagoService(db).get_saldo(
+    saldo = PagoService(db, current_user).get_saldo(
         id_prestacion
     )
 
@@ -82,6 +91,7 @@ def obtener_saldo(
 )
 def registrar_pago(
     data: PagoCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
-    return PagoService(db).create(data)
+    return PagoService(db, current_user).create(data)

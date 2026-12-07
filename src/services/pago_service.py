@@ -7,27 +7,68 @@ from sqlalchemy.exc import IntegrityError
 
 from src.models.pago import Pago
 from src.models.prestacion import Prestacion
+from src.models.user import User
 
 from src.repository.pago_repository import PagoRepository
-from src.repository.prestacion_repository import PrestacionRepository
+from src.repository.profesional_repository import ProfesionalRepository
 
 from src.schemas.pago import PagoCreate
 
 from src.services.base_service import BaseService
+from src.services.prestacion_service import PrestacionService
+
 from src.services.exceptions import (
     NotFoundError,
     ConflictError,
-    ValidationError
+    ValidationError,
+    PermissionDeniedError
 )
 
 
 class PagoService(BaseService):
 
-    def __init__(self, db: Session):
+    def __init__(
+        self,
+        db: Session,
+        current_user: User | None = None
+    ):
         super().__init__(db)
 
         self.repository = PagoRepository(db)
-        self.prestaciones = PrestacionRepository(db)
+        self.profesionales = ProfesionalRepository(db)
+        self.prestaciones = PrestacionService(db, current_user)
+        self.current_user = current_user
+
+    def _profesional_autorizado(self) -> int | None:
+
+        usuario = self.current_user
+
+        if usuario is None or not usuario.is_active:
+            raise PermissionDeniedError(
+                "Se requiere un usuario activo"
+            )
+
+        if usuario.role == "admin":
+            return None
+
+        if (
+            usuario.role != "profesional"
+            or usuario.id_profesional is None
+        ):
+            raise PermissionDeniedError(
+                "Usuario sin profesional asociado"
+            )
+
+        profesional = self.profesionales.get_by_id(
+            usuario.id_profesional
+        )
+
+        if profesional is None:
+            raise PermissionDeniedError(
+                "Profesional inexistente o inactivo"
+            )
+
+        return usuario.id_profesional
 
     def get_all(
         self,
@@ -35,9 +76,20 @@ class PagoService(BaseService):
         limit: int = 100
     ) -> list[Pago]:
 
-        return self.repository.get_all(skip, limit)
+        autorizado = self._profesional_autorizado()
+
+        if autorizado is None:
+            return self.repository.get_all(skip, limit)
+
+        return self.repository.get_by_profesional(
+            autorizado,
+            skip,
+            limit
+        )
 
     def get_by_id(self, id_pago: int) -> Pago:
+
+        self._profesional_autorizado()
 
         pago = self.repository.get_by_id(id_pago)
 
@@ -46,6 +98,10 @@ class PagoService(BaseService):
                 "Pago no encontrado"
             )
 
+        self.prestaciones.get_by_id(
+            pago.id_prestacion
+        )
+
         return pago
 
     def get_by_prestacion(
@@ -53,14 +109,9 @@ class PagoService(BaseService):
         id_prestacion: int
     ) -> list[Pago]:
 
-        prestacion = self.prestaciones.get_by_id(
+        self.prestaciones.get_by_id(
             id_prestacion
         )
-
-        if prestacion is None:
-            raise NotFoundError(
-                "Prestacion no encontrada"
-            )
 
         return self.repository.get_by_prestacion(
             id_prestacion
@@ -75,11 +126,6 @@ class PagoService(BaseService):
             id_prestacion
         )
 
-        if prestacion is None:
-            raise NotFoundError(
-                "Prestacion no encontrada"
-            )
-
         total_pagado = self.repository.get_total_pagado(
             id_prestacion
         )
@@ -87,6 +133,8 @@ class PagoService(BaseService):
         return prestacion.importe_cobrado - total_pagado
 
     def create(self, data: PagoCreate) -> Pago:
+
+        self._profesional_autorizado()
 
         try:
 
@@ -100,6 +148,10 @@ class PagoService(BaseService):
                 raise NotFoundError(
                     "Prestacion no encontrada"
                 )
+
+            self.prestaciones.get_by_id(
+                data.id_prestacion
+            )
 
             zona = timezone(timedelta(hours=-3))
 
