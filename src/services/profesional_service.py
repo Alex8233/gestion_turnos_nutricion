@@ -1,16 +1,20 @@
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy import select
-from src.models.turno import Turno
 
+from src.models.turno import Turno
 from src.models.profesional import Profesional
+
 from src.repository.profesional_repository import ProfesionalRepository
 from src.repository.persona_repository import PersonaRepository
+
 from src.schemas.profesional import (
     ProfesionalCreate,
     ProfesionalUpdate
 )
+
 from src.services.base_service import BaseService
+
 from src.services.exceptions import (
     NotFoundError,
     ConflictError,
@@ -25,7 +29,6 @@ class ProfesionalService(BaseService):
 
         self.repository = ProfesionalRepository(db)
         self.persona_repository = PersonaRepository(db)
-
 
     def get_all(
         self,
@@ -56,7 +59,9 @@ class ProfesionalService(BaseService):
         data: ProfesionalCreate
     ) -> Profesional:
 
-        persona = self.personas.get_by_id(data.id_persona)
+        persona = self.persona_repository.get_by_id(
+            data.id_persona
+        )
 
         if persona is None:
             raise NotFoundError(
@@ -85,6 +90,7 @@ class ProfesionalService(BaseService):
 
         except IntegrityError as error:
             self.db.rollback()
+
             raise ConflictError(
                 "No se pudo registrar el profesional"
             ) from error
@@ -131,13 +137,16 @@ class ProfesionalService(BaseService):
 
         except IntegrityError as error:
             self.db.rollback()
+
             raise ConflictError(
                 "No se pudo actualizar el profesional"
             ) from error
+
     def delete(
         self,
         id_profesional: int
     ) -> Profesional:
+
         try:
             profesional = self.get_by_id(id_profesional)
 
