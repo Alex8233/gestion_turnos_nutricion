@@ -122,6 +122,10 @@ function mostrarSeccion(nombre) {
   if (nombre === "pagos") {
     cargarPagos();
   }
+
+  if (nombre === "informes") {
+    cargarInformes();
+  }
 }
 
 document.querySelectorAll(".sidebar-menu button").forEach((boton) => {
