@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>NutriGestión | Panel principal</title>
+
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+
+<body class="dashboard-body">
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <h2>NutriGestión</h2>
+            <p>Gestión nutricional</p>
+        </div>
+
+        <nav class="sidebar-menu">
+
+            <button data-section="inicio" class="active">
+                Inicio
+            </button>
+
+            <button data-section="pacientes">
+                Pacientes
+            </button>
+
+            <button data-section="profesionales" data-admin hidden>
+                Profesionales
+            </button>
+
+            <button data-section="turnos">
+                Turnos
+            </button>
+
+            <button data-section="prestaciones">
+                Prestaciones
+            </button>
+
+            <button data-section="pagos">
+                Pagos
+            </button>
+
+            <button data-section="informes">
+                Informes
+            </button>
+
+            <button data-section="asistente">
+                Asistente IA
+            </button>
+
+        </nav>
+
+        <button id="logoutButton" class="logout-button">
+            Cerrar sesión
+        </button>
+
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="topbar">
+
+            <div>
+                <h1 id="pageTitle">Panel principal</h1>
+                <p>Sistema de gestión nutricional</p>
+            </div>
+
+            <div class="user-info">
+                <strong id="userEmail">Verificando sesión...</strong>
+                <span id="userRole"></span>
+            </div>
+
+        </header>
+
+        <div class="dashboard-content" id="dashboardContent" hidden>
+
+            <div id="dashboardError"
+                 class="error-message"
+                 role="alert"
+                 hidden>
+            </div>
+
+            <section id="section-inicio">
+
+                <div class="welcome">
+                    <h2>Bienvenido al sistema</h2>
+                    <p id="reportPeriod">
+                        Resumen de actividad anual
+                    </p>
+                </div>
+
+                <div class="stats-grid">
+
+                    <article class="stat-card">
+                        <p>Turnos reservados</p>
+                        <h3 id="totalReservados">—</h3>
+                    </article>
+
+                    <article class="stat-card">
+                        <p>Turnos realizados</p>
+                        <h3 id="totalRealizados">—</h3>
+                    </article>
+
+                    <article class="stat-card">
+                        <p>Turnos cancelados</p>
+                        <h3 id="totalCancelados">—</h3>
+                    </article>
+
+                    <article class="stat-card">
+                        <p>Turnos ausentes</p>
+                        <h3 id="totalAusentes">—</h3>
+                    </article>
+
+                    <article class="stat-card">
+                        <p>Ingresos del período</p>
+                        <h3 id="totalIngresos">—</h3>
+                    </article>
+
+                    <article class="stat-card">
+                        <p>Cantidad de pagos</p>
+                        <h3 id="totalPagos">—</h3>
+                    </article>
+
+                </div>
+
+            </section>
+
+            <section id="section-pacientes" hidden>
+                <h2>Gestión de pacientes</h2>
+                <p>Módulo pendiente de implementación.</p>
+            </section>
+
+            <section id="section-profesionales" hidden>
+                <h2>Gestión de profesionales</h2>
+                <p>Módulo pendiente de implementación.</p>
+            </section>
+
+            <section id="section-turnos" hidden>
+                <h2>Gestión de turnos</h2>
+                <p>Módulo pendiente de implementación.</p>
+            </section>
+
+            <section id="section-prestaciones" hidden>
+                <h2>Gestión de prestaciones</h2>
+                <p>Módulo pendiente de implementación.</p>
+            </section>
+
+            <section id="section-pagos" hidden>
+                <h2>Gestión de pagos</h2>
+                <p>Módulo pendiente de implementación.</p>
+            </section>
+
+            <section id="section-informes" hidden>
+                <h2>Informes estadísticos y financieros</h2>
+                <p>Módulo pendiente de implementación.</p>
+            </section>
+
+            <section id="section-asistente" hidden>
+                <h2>Asistente de inteligencia artificial</h2>
+                <p>Módulo pendiente de implementación.</p>
+            </section>
+
+        </div>
+
+    </main>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/registro.js"></script>
+    <script src="/static/js/pacientes.js"></script>
+    <script src="/static/js/profesionales.js"></script>
+    <script src="/static/js/turnos.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+
+</body>
+</html>
+</body>
+</html>
