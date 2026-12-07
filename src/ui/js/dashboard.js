@@ -126,6 +126,9 @@ function mostrarSeccion(nombre) {
   if (nombre === "informes") {
     cargarInformes();
   }
+  if (nombre === "asistente") {
+    cargarAsistente();
+  }
 }
 
 document.querySelectorAll(".sidebar-menu button").forEach((boton) => {

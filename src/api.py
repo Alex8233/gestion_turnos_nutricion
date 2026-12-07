@@ -1,5 +1,9 @@
-from fastapi import FastAPI, Depends, HTTPException
+from pathlib import Path
 
+from fastapi import FastAPI, Depends, HTTPException
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from src.routers.asistente_router import router as asistente_router
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
@@ -35,6 +39,19 @@ app = FastAPI(
 register_error_handlers(app)
 
 
+# Configuracion de la interfaz web
+
+UI_DIR = Path(__file__).resolve().parent / "ui"
+
+app.mount(
+    "/static",
+    StaticFiles(directory=UI_DIR),
+    name="static"
+)
+
+
+# Registro de routers
+
 app.include_router(auth_router)
 app.include_router(persona_router)
 app.include_router(paciente_router)
@@ -47,6 +64,7 @@ app.include_router(turno_router)
 app.include_router(prestacion_router)
 app.include_router(pago_router)
 app.include_router(reportes_router)
+app.include_router(asistente_router)
 
 
 @app.get("/")
@@ -56,6 +74,20 @@ def inicio():
         "version": "1.0.0"
     }
 
+
+# Rutas de la interfaz web
+
+@app.get("/login", include_in_schema=False)
+def pagina_login():
+    return FileResponse(UI_DIR / "login.html")
+
+
+@app.get("/dashboard", include_in_schema=False)
+def pagina_dashboard():
+    return FileResponse(UI_DIR / "index.html")
+
+
+# Verificacion del estado del sistema
 
 @app.get("/health")
 def health_check(db: Session = Depends(get_db)):
