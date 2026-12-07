@@ -20,7 +20,8 @@ class ReporteRepository:
     def turnos_por_estado(
         self,
         desde: date,
-        hasta: date
+        hasta: date,
+        id_profesional: int | None = None
     ):
 
         stmt = (
@@ -36,6 +37,11 @@ class ReporteRepository:
             .group_by(Turno.estado)
             .order_by(Turno.estado)
         )
+
+        if id_profesional is not None:
+            stmt = stmt.where(
+                Turno.id_profesional == id_profesional
+            )
 
         return self.db.execute(stmt).mappings().all()
 
@@ -77,7 +83,7 @@ class ReporteRepository:
 
         if id_profesional is not None:
             stmt = stmt.where(
-                Profesional.id_profesional == id_profesional
+                Turno.id_profesional == id_profesional
             )
 
         return self.db.execute(stmt).mappings().all()
@@ -85,7 +91,8 @@ class ReporteRepository:
     def turnos_por_modalidad(
         self,
         desde: date,
-        hasta: date
+        hasta: date,
+        id_profesional: int | None = None
     ):
 
         stmt = (
@@ -107,12 +114,18 @@ class ReporteRepository:
             .order_by(TipoConsulta.modalidad)
         )
 
+        if id_profesional is not None:
+            stmt = stmt.where(
+                Turno.id_profesional == id_profesional
+            )
+
         return self.db.execute(stmt).mappings().all()
 
     def ingresos_por_periodo(
         self,
         desde: date,
-        hasta: date
+        hasta: date,
+        id_profesional: int | None = None
     ):
 
         inicio = datetime.combine(desde, time.min)
@@ -130,15 +143,32 @@ class ReporteRepository:
                 ).label("total_ingresos"),
                 func.count(Pago.id_pago).label("cantidad_pagos")
             )
+            .select_from(Pago)
+            .join(
+                Prestacion,
+                Pago.id_prestacion == Prestacion.id_prestacion
+            )
+            .join(
+                Turno,
+                Prestacion.id_turno == Turno.id_turno
+            )
             .where(
                 Pago.fecha_pago >= inicio,
                 Pago.fecha_pago < fin
             )
         )
 
+        if id_profesional is not None:
+            stmt = stmt.where(
+                Turno.id_profesional == id_profesional
+            )
+
         return self.db.execute(stmt).mappings().one()
 
-    def prestaciones_con_saldo(self):
+    def prestaciones_con_saldo(
+        self,
+        id_profesional: int | None = None
+    ):
 
         total_pagado = func.coalesce(
             func.sum(Pago.importe),
@@ -156,6 +186,10 @@ class ReporteRepository:
                 saldo.label("saldo")
             )
             .select_from(Prestacion)
+            .join(
+                Turno,
+                Prestacion.id_turno == Turno.id_turno
+            )
             .outerjoin(
                 Pago,
                 Prestacion.id_prestacion == Pago.id_prestacion
@@ -168,5 +202,10 @@ class ReporteRepository:
             .having(saldo > 0)
             .order_by(Prestacion.id_prestacion)
         )
+
+        if id_profesional is not None:
+            stmt = stmt.where(
+                Turno.id_profesional == id_profesional
+            )
 
         return self.db.execute(stmt).mappings().all()

@@ -4,7 +4,9 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from src.config.database import get_db
-from src.config.dependencies import require_admin
+from src.config.dependencies import get_current_user
+
+from src.models.user import User
 
 from src.services.reporte_service import ReporteService
 
@@ -19,8 +21,7 @@ from src.schemas.reporte import (
 
 router = APIRouter(
     prefix="/reportes",
-    tags=["Reportes"],
-    dependencies=[Depends(require_admin)]
+    tags=["Reportes"]
 )
 
 
@@ -31,9 +32,10 @@ router = APIRouter(
 def turnos_por_estado(
     desde: date,
     hasta: date,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
-    return ReporteService(db).turnos_por_estado(
+    return ReporteService(db, current_user).turnos_por_estado(
         desde, hasta
     )
 
@@ -46,9 +48,10 @@ def turnos_por_profesional(
     desde: date,
     hasta: date,
     id_profesional: int | None = Query(None, gt=0),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
-    return ReporteService(db).turnos_por_profesional(
+    return ReporteService(db, current_user).turnos_por_profesional(
         desde,
         hasta,
         id_profesional
@@ -62,9 +65,10 @@ def turnos_por_profesional(
 def turnos_por_modalidad(
     desde: date,
     hasta: date,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
-    return ReporteService(db).turnos_por_modalidad(
+    return ReporteService(db, current_user).turnos_por_modalidad(
         desde, hasta
     )
 
@@ -76,9 +80,10 @@ def turnos_por_modalidad(
 def ingresos_por_periodo(
     desde: date,
     hasta: date,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
-    return ReporteService(db).ingresos_por_periodo(
+    return ReporteService(db, current_user).ingresos_por_periodo(
         desde, hasta
     )
 
@@ -88,6 +93,7 @@ def ingresos_por_periodo(
     response_model=list[PrestacionConSaldo]
 )
 def prestaciones_con_saldo(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
-    return ReporteService(db).prestaciones_con_saldo()
+    return ReporteService(db, current_user).prestaciones_con_saldo()
