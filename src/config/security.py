@@ -11,12 +11,14 @@ from jwt.exceptions import InvalidTokenError
 
 load_dotenv()
 
-SECRET_KEY = os.getenv("SECRET_KEY")
+secret_key_env = os.getenv("SECRET_KEY")
 
-if not SECRET_KEY or len(SECRET_KEY) < 32:
+if not secret_key_env or len(secret_key_env) < 32:
     raise RuntimeError(
         "SECRET_KEY no configurada o demasiado corta"
     )
+
+SECRET_KEY: str = secret_key_env
 
 ALGORITHM = os.getenv("ALGORITHM", "HS256")
 

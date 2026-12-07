@@ -1,9 +1,7 @@
 from sqlalchemy.orm import Session
 
 from src.models.user import User
-
 from src.repository.user_repository import UserRepository
-
 from src.schemas.auth import LoginRequest, Token
 
 from src.config.security import (
@@ -25,13 +23,12 @@ DUMMY_HASH = hash_password(
 class AuthService(BaseService):
 
     def __init__(self, db: Session):
+
         super().__init__(db)
+
         self.repository = UserRepository(db)
 
-    def authenticate(
-        self,
-        data: LoginRequest
-    ) -> User:
+    def authenticate(self, data: LoginRequest) -> User:
 
         email = str(data.email).strip().lower()
 
@@ -65,13 +62,11 @@ class AuthService(BaseService):
 
         user = self.authenticate(data)
 
-        token = create_access_token(
-            user.id_user
-        )
+        token = create_access_token(user.id_user)
 
         return Token(
             access_token=token,
-            token_type="bearer"
+            token_type="bearer"  # nosec B106
         )
 
     def get_current_user(self, token: str) -> User:
@@ -79,6 +74,7 @@ class AuthService(BaseService):
         user_id = decode_access_token(token)
 
         if user_id is None:
+
             raise AuthenticationError(
                 "Token invalido o expirado"
             )
@@ -86,6 +82,7 @@ class AuthService(BaseService):
         user = self.repository.get_by_id(user_id)
 
         if user is None:
+
             raise AuthenticationError(
                 "Usuario inexistente o inactivo"
             )

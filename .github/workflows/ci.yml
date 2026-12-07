@@ -1,0 +1,53 @@
+name: NutriGestion CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Testing, seguridad y calidad
+    runs-on: ubuntu-latest
+
+    env:
+      DATABASE_URL: "postgresql+psycopg://testing:testing@127.0.0.1:1/testing"
+      SECRET_KEY: "clave-exclusiva-para-testing-123456789"
+      ALGORITHM: "HS256"
+      ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+      GEMINI_API_KEY: "clave-ficticia-testing"
+      GEMINI_MODEL: "gemini-3.5-flash-lite"
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+
+      - name: Actualizar pip
+        run: python -m pip install --upgrade pip
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-dev.txt
+
+      - name: Ejecutar Pytest
+        run: |
+          python -m pytest --cov=src --cov-report=term-missing --cov-fail-under=80
+
+      - name: Analizar seguridad con Bandit
+        if: success() || failure()
+        run: python -m bandit -r src
+
+      - name: Verificar tipado con Mypy
+        if: success() || failure()
+        run: python -m mypy src

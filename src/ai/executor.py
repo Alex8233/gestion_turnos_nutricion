@@ -61,7 +61,7 @@ class ToolExecutor:
                 argumentos
             )
 
-            resultado = self.reportes.turnos_por_estado(
+            resultado_estados = self.reportes.turnos_por_estado(
                 desde,
                 hasta
             )
@@ -71,7 +71,7 @@ class ToolExecutor:
                 "hasta": hasta.isoformat(),
                 "turnos": [
                     fila.model_dump(mode="json")
-                    for fila in resultado
+                    for fila in resultado_estados
                 ]
             }
 
@@ -81,9 +81,11 @@ class ToolExecutor:
                 argumentos
             )
 
-            resultado = self.reportes.turnos_por_modalidad(
-                desde,
-                hasta
+            resultado_modalidades = (
+                self.reportes.turnos_por_modalidad(
+                    desde,
+                    hasta
+                )
             )
 
             return {
@@ -91,7 +93,7 @@ class ToolExecutor:
                 "hasta": hasta.isoformat(),
                 "modalidades": [
                     fila.model_dump(mode="json")
-                    for fila in resultado
+                    for fila in resultado_modalidades
                 ]
             }
 
@@ -101,29 +103,33 @@ class ToolExecutor:
                 argumentos
             )
 
-            resultado = self.reportes.ingresos_por_periodo(
-                desde,
-                hasta
+            resultado_ingresos = (
+                self.reportes.ingresos_por_periodo(
+                    desde,
+                    hasta
+                )
             )
 
             return {
                 "desde": desde.isoformat(),
                 "hasta": hasta.isoformat(),
                 "moneda": "ARS",
-                **resultado.model_dump(mode="json")
+                **resultado_ingresos.model_dump(mode="json")
             }
 
         if nombre == "consultar_saldo_pendiente":
 
-            resultado = self.reportes.prestaciones_con_saldo()
+            resultado_saldos = (
+                self.reportes.prestaciones_con_saldo()
+            )
 
             saldo_total = sum(
-                (fila.saldo for fila in resultado),
+                (fila.saldo for fila in resultado_saldos),
                 Decimal("0.00")
             )
 
             return {
-                "cantidad_prestaciones": len(resultado),
+                "cantidad_prestaciones": len(resultado_saldos),
                 "saldo_total": str(saldo_total),
                 "moneda": "ARS"
             }

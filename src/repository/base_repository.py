@@ -29,12 +29,18 @@ class BaseRepository(Generic[ModelType]):
 
         stmt = select(self.model)
 
+        is_active = getattr(
+            self.model,
+            "is_active",
+            None
+        )
+
         if (
-            hasattr(self.model, "is_active")
+            is_active is not None
             and not include_inactive
         ):
             stmt = stmt.where(
-                self.model.is_active.is_(True)
+                is_active.is_(True)
             )
 
         stmt = stmt.order_by(
