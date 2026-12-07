@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -14,6 +14,7 @@ from src.repository.tipo_consulta_repository import TipoConsultaRepository
 
 from src.schemas.turno import (
     TurnoCreate,
+    TurnoUpdate,
     TurnoEstadoUpdate
 )
 
@@ -48,11 +49,117 @@ class TurnoService(BaseService):
         turno = self.repository.get_by_id(id_turno)
 
         if turno is None:
-            raise NotFoundError(
-                "Turno no encontrado"
-            )
+            raise NotFoundError("Turno no encontrado")
 
         return turno
+
+    def _ahora_argentina(self) -> datetime:
+
+        return datetime.now(
+            timezone(timedelta(hours=-3))
+        ).replace(tzinfo=None)
+
+    def _obtener_turno_bloqueado(
+        self,
+        id_turno: int,
+        include_inactive: bool = False
+    ) -> Turno:
+
+        stmt = select(Turno).where(
+            Turno.id_turno == id_turno
+        )
+
+        if not include_inactive:
+            stmt = stmt.where(
+                Turno.is_active.is_(True)
+            )
+
+        turno = self.db.scalar(
+            stmt.with_for_update()
+        )
+
+        if turno is None:
+            raise NotFoundError("Turno no encontrado")
+
+        return turno
+
+    def _validar_disponibilidad(
+        self,
+        id_profesional,
+        id_tipo_consulta,
+        fecha,
+        hora,
+        excluir_turno=None
+    ) -> None:
+
+        stmt = select(Profesional).where(
+            Profesional.id_profesional == id_profesional,
+            Profesional.is_active.is_(True)
+        ).with_for_update()
+
+        profesional = self.db.scalar(stmt)
+
+        if profesional is None:
+            raise NotFoundError(
+                "Profesional inexistente o inactivo"
+            )
+
+        consulta = self.tipos_consulta.get_by_id(
+            id_tipo_consulta
+        )
+
+        if consulta is None:
+            raise NotFoundError(
+                "Tipo de consulta inexistente o inactivo"
+            )
+
+        if hora.tzinfo is not None:
+            raise ValidationError(
+                "La hora debe expresarse en horario local"
+            )
+
+        inicio = datetime.combine(fecha, hora)
+
+        if inicio <= self._ahora_argentina():
+            raise ValidationError(
+                "No se pueden reservar turnos en el pasado"
+            )
+
+        fin = inicio + timedelta(
+            minutes=consulta.duracion_minutos
+        )
+
+        if fin.date() != inicio.date():
+            raise ValidationError(
+                "El turno debe finalizar el mismo dia"
+            )
+
+        reservados = self.repository.get_reservados_por_fecha(
+            id_profesional,
+            fecha
+        )
+
+        for turno in reservados:
+
+            if turno.id_turno == excluir_turno:
+                continue
+
+            inicio_existente = datetime.combine(
+                turno.fecha,
+                turno.hora
+            )
+
+            fin_existente = inicio_existente + timedelta(
+                minutes=turno.tipo_consulta.duracion_minutos
+            )
+
+            if (
+                inicio < fin_existente
+                and fin > inicio_existente
+            ):
+                raise ConflictError(
+                    "El profesional no tiene disponibilidad"
+                )
 
     def create(self, data: TurnoCreate) -> Turno:
 
@@ -67,73 +174,12 @@ class TurnoService(BaseService):
                     "Paciente inexistente o inactivo"
                 )
 
-            stmt = select(Profesional).where(
-                Profesional.id_profesional == data.id_profesional,
-                Profesional.is_active.is_(True)
-            ).with_for_update()
-
-            profesional = self.db.scalar(stmt)
-
-            if profesional is None:
-                raise NotFoundError(
-                    "Profesional inexistente o inactivo"
-                )
-
-            consulta = self.tipos_consulta.get_by_id(
-                data.id_tipo_consulta
-            )
-
-            if consulta is None:
-                raise NotFoundError(
-                    "Tipo de consulta inexistente o inactivo"
-                )
-
-            inicio = datetime.combine(
+            self._validar_disponibilidad(
+                data.id_profesional,
+                data.id_tipo_consulta,
                 data.fecha,
                 data.hora
             )
-
-            ahora_argentina = (
-                datetime.utcnow() - timedelta(hours=3)
-            )
-
-            if inicio <= ahora_argentina:
-                raise ValidationError(
-                    "No se pueden reservar turnos en el pasado"
-                )
-
-            fin = inicio + timedelta(
-                minutes=consulta.duracion_minutos
-            )
-
-            if fin.date() != inicio.date():
-                raise ValidationError(
-                    "El turno debe finalizar el mismo dia"
-                )
-
-            reservados = self.repository.get_reservados_por_fecha(
-                data.id_profesional,
-                data.fecha
-            )
-
-            for turno in reservados:
-
-                inicio_existente = datetime.combine(
-                    turno.fecha,
-                    turno.hora
-                )
-
-                fin_existente = inicio_existente + timedelta(
-                    minutes=turno.tipo_consulta.duracion_minutos
-                )
-
-                if (
-                    inicio < fin_existente
-                    and fin > inicio_existente
-                ):
-                    raise ConflictError(
-                        "El profesional no tiene disponibilidad"
-                    )
 
             datos = data.model_dump()
             datos["estado"] = "Reservado"
@@ -155,6 +201,89 @@ class TurnoService(BaseService):
             self.db.rollback()
             raise
 
+    def update(
+        self,
+        id_turno: int,
+        data: TurnoUpdate
+    ) -> Turno:
+
+        try:
+
+            turno = self._obtener_turno_bloqueado(
+                id_turno
+            )
+
+            if turno.estado != "Reservado":
+                raise ConflictError(
+                    "Solo se pueden reprogramar turnos reservados"
+                )
+
+            paciente = self.pacientes.get_by_id(
+                turno.id_paciente
+            )
+
+            if paciente is None:
+                raise ConflictError(
+                    "El paciente se encuentra inactivo"
+                )
+
+            cambios = data.model_dump(
+                exclude_unset=True
+            )
+
+            for campo, valor in cambios.items():
+
+                if valor is None:
+                    raise ValidationError(
+                        f"El campo {campo} no puede ser nulo"
+                    )
+
+            fecha = cambios.get(
+                "fecha", turno.fecha
+            )
+
+            hora = cambios.get(
+                "hora", turno.hora
+            )
+
+            id_profesional = cambios.get(
+                "id_profesional",
+                turno.id_profesional
+            )
+
+            id_tipo_consulta = cambios.get(
+                "id_tipo_consulta",
+                turno.id_tipo_consulta
+            )
+
+            self._validar_disponibilidad(
+                id_profesional,
+                id_tipo_consulta,
+                fecha,
+                hora,
+                excluir_turno=id_turno
+            )
+
+            turno = self.repository.update(
+                turno,
+                cambios
+            )
+
+            self.commit()
+            self.db.refresh(turno)
+
+            return turno
+
+        except IntegrityError as error:
+            self.db.rollback()
+            raise ConflictError(
+                "No se pudo reprogramar el turno"
+            ) from error
+
+        except Exception:
+            self.db.rollback()
+            raise
+
     def cambiar_estado(
         self,
         id_turno: int,
@@ -163,17 +292,9 @@ class TurnoService(BaseService):
 
         try:
 
-            stmt = select(Turno).where(
-                Turno.id_turno == id_turno,
-                Turno.is_active.is_(True)
-            ).with_for_update()
-
-            turno = self.db.scalar(stmt)
-
-            if turno is None:
-                raise NotFoundError(
-                    "Turno no encontrado"
-                )
+            turno = self._obtener_turno_bloqueado(
+                id_turno
+            )
 
             if turno.estado != "Reservado":
                 raise ConflictError(
@@ -194,13 +315,9 @@ class TurnoService(BaseService):
                 turno.hora
             )
 
-            ahora_argentina = (
-                datetime.utcnow() - timedelta(hours=3)
-            )
-
             if (
                 data.estado in ("Realizado", "Ausente")
-                and inicio > ahora_argentina
+                and inicio > self._ahora_argentina()
             ):
                 raise ValidationError(
                     "El turno todavia no ha comenzado"
@@ -210,6 +327,66 @@ class TurnoService(BaseService):
                 turno,
                 {"estado": data.estado}
             )
+
+            self.commit()
+            self.db.refresh(turno)
+
+            return turno
+
+        except Exception:
+            self.db.rollback()
+            raise
+
+    def delete(self, id_turno: int) -> Turno:
+
+        try:
+
+            turno = self._obtener_turno_bloqueado(
+                id_turno
+            )
+
+            if turno.estado not in (
+                "Cancelado",
+                "Ausente"
+            ):
+                raise ConflictError(
+                    "Solo se pueden eliminar turnos cancelados o ausentes"
+                )
+
+            self.repository.soft_delete(turno)
+
+            self.commit()
+            self.db.refresh(turno)
+
+            return turno
+
+        except Exception:
+            self.db.rollback()
+            raise
+
+    def restore(self, id_turno: int) -> Turno:
+
+        try:
+
+            turno = self._obtener_turno_bloqueado(
+                id_turno,
+                include_inactive=True
+            )
+
+            if turno.is_active:
+                raise ConflictError(
+                    "El turno ya esta activo"
+                )
+
+            if turno.estado not in (
+                "Cancelado",
+                "Ausente"
+            ):
+                raise ConflictError(
+                    "No se puede restaurar un turno con este estado"
+                )
+
+            self.repository.restore(turno)
 
             self.commit()
             self.db.refresh(turno)

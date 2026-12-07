@@ -6,6 +6,7 @@ from src.config.dependencies import get_current_user
 
 from src.schemas.turno import (
     TurnoCreate,
+    TurnoUpdate,
     TurnoResponse,
     TurnoEstadoUpdate
 )
@@ -56,6 +57,21 @@ def crear_turno(
 
 
 @router.patch(
+    "/{id_turno}",
+    response_model=TurnoResponse
+)
+def reprogramar_turno(
+    id_turno: int,
+    data: TurnoUpdate,
+    db: Session = Depends(get_db)
+):
+    return TurnoService(db).update(
+        id_turno,
+        data
+    )
+
+
+@router.patch(
     "/{id_turno}/estado",
     response_model=TurnoResponse
 )
@@ -68,3 +84,25 @@ def cambiar_estado(
         id_turno,
         data
     )
+
+
+@router.delete(
+    "/{id_turno}",
+    response_model=TurnoResponse
+)
+def eliminar_turno(
+    id_turno: int,
+    db: Session = Depends(get_db)
+):
+    return TurnoService(db).delete(id_turno)
+
+
+@router.patch(
+    "/{id_turno}/restore",
+    response_model=TurnoResponse
+)
+def restaurar_turno(
+    id_turno: int,
+    db: Session = Depends(get_db)
+):
+    return TurnoService(db).restore(id_turno)
