@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from src.config.database import get_db
-from src.config.dependencies import get_current_user
+from src.config.dependencies import require_admin
 
 from src.schemas.profesional import (
     ProfesionalCreate,
@@ -16,7 +16,7 @@ from src.services.profesional_service import ProfesionalService
 router = APIRouter(
     prefix="/profesionales",
     tags=["Profesionales"],
-    dependencies=[Depends(get_current_user)]
+    dependencies=[Depends(require_admin)]
 )
 
 

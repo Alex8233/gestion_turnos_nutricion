@@ -4,26 +4,75 @@ from sqlalchemy import select
 
 from src.models.paciente import Paciente
 from src.models.turno import Turno
+from src.models.user import User
 
 from src.repository.paciente_repository import PacienteRepository
 from src.repository.persona_repository import PersonaRepository
+from src.repository.profesional_repository import ProfesionalRepository
+from src.repository.profesional_paciente_repository import ProfesionalPacienteRepository
 
 from src.schemas.paciente import PacienteCreate
 
 from src.services.base_service import BaseService
 from src.services.exceptions import (
     NotFoundError,
-    ConflictError
+    ConflictError,
+    PermissionDeniedError
 )
 
 
 class PacienteService(BaseService):
 
-    def __init__(self, db: Session):
+    def __init__(
+        self,
+        db: Session,
+        current_user: User | None = None
+    ):
         super().__init__(db)
 
+        self.current_user = current_user
         self.repository = PacienteRepository(db)
         self.persona_repository = PersonaRepository(db)
+        self.profesionales = ProfesionalRepository(db)
+        self.asignaciones = ProfesionalPacienteRepository(db)
+
+    def _profesional_autorizado(self) -> int | None:
+
+        usuario = self.current_user
+
+        if usuario is None or not usuario.is_active:
+            raise PermissionDeniedError(
+                "Se requiere un usuario activo"
+            )
+
+        if usuario.role == "admin":
+            return None
+
+        if (
+            usuario.role != "profesional"
+            or usuario.id_profesional is None
+        ):
+            raise PermissionDeniedError(
+                "Usuario sin profesional asociado"
+            )
+
+        profesional = self.profesionales.get_by_id(
+            usuario.id_profesional
+        )
+
+        if profesional is None:
+            raise PermissionDeniedError(
+                "Profesional inexistente o inactivo"
+            )
+
+        return usuario.id_profesional
+
+    def _validar_admin(self) -> None:
+
+        if self._profesional_autorizado() is not None:
+            raise PermissionDeniedError(
+                "Se requieren permisos de administrador"
+            )
 
     def get_all(
         self,
@@ -31,12 +80,32 @@ class PacienteService(BaseService):
         limit: int = 100
     ) -> list[Paciente]:
 
+        id_profesional = self._profesional_autorizado()
+
+        if id_profesional is not None:
+            return self.repository.get_by_profesional(
+                id_profesional,
+                skip,
+                limit
+            )
+
         return self.repository.get_all(skip, limit)
 
     def get_by_id(
         self,
         id_paciente: int
     ) -> Paciente:
+
+        id_profesional = self._profesional_autorizado()
+
+        if id_profesional is not None:
+            if not self.asignaciones.existe_asignacion(
+                id_profesional,
+                id_paciente
+            ):
+                raise PermissionDeniedError(
+                    "El paciente no esta asignado a este profesional"
+                )
 
         paciente = self.repository.get_by_id(id_paciente)
 
@@ -49,6 +118,8 @@ class PacienteService(BaseService):
         self,
         data: PacienteCreate
     ) -> Paciente:
+
+        self._validar_admin()
 
         persona = self.persona_repository.get_by_id(
             data.id_persona
@@ -92,6 +163,8 @@ class PacienteService(BaseService):
         id_paciente: int
     ) -> Paciente:
 
+        self._validar_admin()
+
         try:
             paciente = self.get_by_id(id_paciente)
 
@@ -123,6 +196,8 @@ class PacienteService(BaseService):
         self,
         id_paciente: int
     ) -> Paciente:
+
+        self._validar_admin()
 
         try:
             paciente = self.repository.get_by_id(

@@ -29,7 +29,9 @@ class TurnoRepository(SoftDeleteRepository[Turno]):
 
     def get_by_profesional(
         self,
-        id_profesional: int
+        id_profesional: int,
+        skip: int = 0,
+        limit: int = 100
     ) -> list[Turno]:
 
         stmt = select(Turno).where(
@@ -37,8 +39,9 @@ class TurnoRepository(SoftDeleteRepository[Turno]):
             Turno.is_active.is_(True)
         ).order_by(
             Turno.fecha,
-            Turno.hora
-        )
+            Turno.hora,
+            Turno.id_turno
+        ).offset(skip).limit(limit)
 
         return list(self.db.scalars(stmt).all())
 

@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from src.config.database import get_db
-from src.config.dependencies import get_current_user
+from src.config.dependencies import require_admin
 
 from src.services.reporte_service import ReporteService
 
@@ -20,7 +20,7 @@ from src.schemas.reporte import (
 router = APIRouter(
     prefix="/reportes",
     tags=["Reportes"],
-    dependencies=[Depends(get_current_user)]
+    dependencies=[Depends(require_admin)]
 )
 
 

@@ -2,7 +2,12 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from src.config.database import get_db
-from src.config.dependencies import get_current_user
+from src.config.dependencies import (
+    get_current_user,
+    require_admin
+)
+
+from src.models.user import User
 
 from src.schemas.paciente import (
     PacienteCreate,
@@ -14,8 +19,7 @@ from src.services.paciente_service import PacienteService
 
 router = APIRouter(
     prefix="/pacientes",
-    tags=["Pacientes"],
-    dependencies=[Depends(get_current_user)]
+    tags=["Pacientes"]
 )
 
 
@@ -26,9 +30,12 @@ router = APIRouter(
 def listar_pacientes(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=100),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
-    return PacienteService(db).get_all(skip, limit)
+    return PacienteService(
+        db, current_user
+    ).get_all(skip, limit)
 
 
 @router.get(
@@ -37,9 +44,12 @@ def listar_pacientes(
 )
 def obtener_paciente(
     id_paciente: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
-    return PacienteService(db).get_by_id(id_paciente)
+    return PacienteService(
+        db, current_user
+    ).get_by_id(id_paciente)
 
 
 @router.post(
@@ -49,9 +59,12 @@ def obtener_paciente(
 )
 def crear_paciente(
     data: PacienteCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin)
 ):
-    return PacienteService(db).create(data)
+    return PacienteService(
+        db, current_user
+    ).create(data)
 
 
 @router.delete(
@@ -60,9 +73,12 @@ def crear_paciente(
 )
 def eliminar_paciente(
     id_paciente: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin)
 ):
-    return PacienteService(db).delete(id_paciente)
+    return PacienteService(
+        db, current_user
+    ).delete(id_paciente)
 
 
 @router.patch(
@@ -71,6 +87,9 @@ def eliminar_paciente(
 )
 def restaurar_paciente(
     id_paciente: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin)
 ):
-    return PacienteService(db).restore(id_paciente)
+    return PacienteService(
+        db, current_user
+    ).restore(id_paciente)

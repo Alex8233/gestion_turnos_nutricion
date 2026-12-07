@@ -4,6 +4,8 @@ from sqlalchemy.orm import Session
 from src.config.database import get_db
 from src.config.dependencies import get_current_user
 
+from src.models.user import User
+
 from src.schemas.turno import (
     TurnoCreate,
     TurnoUpdate,
@@ -16,8 +18,7 @@ from src.services.turno_service import TurnoService
 
 router = APIRouter(
     prefix="/turnos",
-    tags=["Turnos"],
-    dependencies=[Depends(get_current_user)]
+    tags=["Turnos"]
 )
 
 
@@ -28,9 +29,13 @@ router = APIRouter(
 def listar_turnos(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=100),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
-    return TurnoService(db).get_all(skip, limit)
+
+    return TurnoService(
+        db, current_user
+    ).get_all(skip, limit)
 
 
 @router.get(
@@ -39,9 +44,13 @@ def listar_turnos(
 )
 def obtener_turno(
     id_turno: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
-    return TurnoService(db).get_by_id(id_turno)
+
+    return TurnoService(
+        db, current_user
+    ).get_by_id(id_turno)
 
 
 @router.post(
@@ -51,9 +60,13 @@ def obtener_turno(
 )
 def crear_turno(
     data: TurnoCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
-    return TurnoService(db).create(data)
+
+    return TurnoService(
+        db, current_user
+    ).create(data)
 
 
 @router.patch(
@@ -63,12 +76,13 @@ def crear_turno(
 def reprogramar_turno(
     id_turno: int,
     data: TurnoUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
-    return TurnoService(db).update(
-        id_turno,
-        data
-    )
+
+    return TurnoService(
+        db, current_user
+    ).update(id_turno, data)
 
 
 @router.patch(
@@ -78,12 +92,13 @@ def reprogramar_turno(
 def cambiar_estado(
     id_turno: int,
     data: TurnoEstadoUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
-    return TurnoService(db).cambiar_estado(
-        id_turno,
-        data
-    )
+
+    return TurnoService(
+        db, current_user
+    ).cambiar_estado(id_turno, data)
 
 
 @router.delete(
@@ -92,9 +107,13 @@ def cambiar_estado(
 )
 def eliminar_turno(
     id_turno: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
-    return TurnoService(db).delete(id_turno)
+
+    return TurnoService(
+        db, current_user
+    ).delete(id_turno)
 
 
 @router.patch(
@@ -103,6 +122,10 @@ def eliminar_turno(
 )
 def restaurar_turno(
     id_turno: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
-    return TurnoService(db).restore(id_turno)
+
+    return TurnoService(
+        db, current_user
+    ).restore(id_turno)

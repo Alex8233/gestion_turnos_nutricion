@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from src.config.database import get_db
-from src.config.dependencies import get_current_user
+from src.config.dependencies import require_admin
 
 from src.schemas.persona import (
     PersonaCreate,
@@ -16,7 +16,7 @@ from src.services.persona_service import PersonaService
 router = APIRouter(
     prefix="/personas",
     tags=["Personas"],
-    dependencies=[Depends(get_current_user)]
+    dependencies=[Depends(require_admin)]
 )
 
 

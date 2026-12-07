@@ -5,9 +5,12 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from src.models.turno import Turno
+from src.models.user import User
+from src.services.exceptions import PermissionDeniedError
 from src.models.profesional import Profesional
 
 from src.repository.turno_repository import TurnoRepository
+from src.repository.profesional_paciente_repository import ProfesionalPacienteRepository
 from src.repository.paciente_repository import PacienteRepository
 from src.repository.profesional_repository import ProfesionalRepository
 from src.repository.tipo_consulta_repository import TipoConsultaRepository
@@ -28,19 +31,93 @@ from src.services.exceptions import (
 
 class TurnoService(BaseService):
 
-    def __init__(self, db: Session):
+    def __init__(
+        self,
+        db: Session,
+        current_user: User | None = None
+    ):
         super().__init__(db)
+        self.current_user = current_user
 
         self.repository = TurnoRepository(db)
         self.pacientes = PacienteRepository(db)
         self.profesionales = ProfesionalRepository(db)
         self.tipos_consulta = TipoConsultaRepository(db)
+        self.asignaciones = ProfesionalPacienteRepository(db)
+
+    def _profesional_autorizado(self) -> int | None:
+
+        usuario = self.current_user
+
+        if usuario is None:
+            raise PermissionDeniedError(
+                "Se requiere un usuario autenticado"
+            )
+
+        if not usuario.is_active:
+            raise PermissionDeniedError(
+                "Usuario inactivo"
+            )
+
+        if usuario.role == "admin":
+            return None
+
+        if (
+            usuario.role != "profesional"
+            or usuario.id_profesional is None
+        ):
+            raise PermissionDeniedError(
+                "Usuario sin profesional asociado"
+            )
+
+        profesional = self.profesionales.get_by_id(
+            usuario.id_profesional
+        )
+
+        if profesional is None:
+            raise PermissionDeniedError(
+                "Profesional inexistente o inactivo"
+            )
+
+        return usuario.id_profesional
+
+    def _validar_propietario(
+        self,
+        id_profesional: int
+    ) -> None:
+
+        autorizado = self._profesional_autorizado()
+
+        if autorizado is not None and autorizado != id_profesional:
+            raise PermissionDeniedError(
+                "No tiene permisos sobre este turno"
+            )
+
+    def _validar_asignacion(
+        self, id_profesional: int, id_paciente: int
+    ) -> None:
+        autorizado = self._profesional_autorizado()
+        if autorizado is None:
+            return
+        if autorizado != id_profesional or not self.asignaciones.existe_asignacion(
+            id_profesional, id_paciente
+        ):
+            raise PermissionDeniedError(
+                "El paciente no esta asignado a este profesional"
+            )
 
     def get_all(
         self,
         skip: int = 0,
         limit: int = 100
     ) -> list[Turno]:
+
+        id_profesional = self._profesional_autorizado()
+
+        if id_profesional is not None:
+            return self.repository.get_by_profesional(
+                id_profesional, skip, limit
+            )
 
         return self.repository.get_all(skip, limit)
 
@@ -50,6 +127,10 @@ class TurnoService(BaseService):
 
         if turno is None:
             raise NotFoundError("Turno no encontrado")
+
+        self._validar_propietario(
+            turno.id_profesional
+        )
 
         return turno
 
@@ -80,6 +161,10 @@ class TurnoService(BaseService):
 
         if turno is None:
             raise NotFoundError("Turno no encontrado")
+
+        self._validar_propietario(
+            turno.id_profesional
+        )
 
         return turno
 
@@ -165,6 +250,14 @@ class TurnoService(BaseService):
 
         try:
 
+            self._validar_propietario(
+                data.id_profesional
+            )
+
+            self._validar_asignacion(
+                data.id_profesional, data.id_paciente
+            )
+
             paciente = self.pacientes.get_by_id(
                 data.id_paciente
             )
@@ -249,6 +342,14 @@ class TurnoService(BaseService):
             id_profesional = cambios.get(
                 "id_profesional",
                 turno.id_profesional
+            )
+
+            self._validar_propietario(
+                id_profesional
+            )
+
+            self._validar_asignacion(
+                id_profesional, turno.id_paciente
             )
 
             id_tipo_consulta = cambios.get(
