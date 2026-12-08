@@ -283,6 +283,10 @@ La base de datos PostgreSQL está alojada en Supabase y el asistente utiliza la 
 - [Despliegue en Render](docs/DESPLIEGUE_RENDER.md)
 - [Bitácora de prompts](docs/BITACORA_PROMPTS.md)
 - [Instrucciones del agente](AGENT.md)
+- [Recuperación contextual](docs/RECUPERACION_CONTEXTUAL.md)
+- [Plan de migraciones](docs/PLAN_MIGRACIONES.md)
+- [Plan de hotfixes](docs/PLAN_HOTFIXES.md)
+- [Diagrama Mermaid](docs/arquitectura.mmd)
 
 ## Metodología de desarrollo
 

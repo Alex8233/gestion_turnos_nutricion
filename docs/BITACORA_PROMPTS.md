@@ -242,3 +242,137 @@ Utilizar datos ficticios durante el desarrollo y las pruebas.
 La inteligencia artificial permitió asistir en la planificación, implementación, resolución de errores y documentación del proyecto.
 
 La validación humana y las pruebas automatizadas fueron necesarias para comprobar el funcionamiento de las soluciones propuestas.
+
+## 7. Casos de refinamiento de prompts
+
+Los siguientes casos representan situaciones reales del desarrollo en las que fue necesario revisar, corregir o refinar las propuestas generadas por inteligencia artificial.
+
+### Caso 1 — Roles y permisos de usuarios
+
+**Prompt inicial:**
+
+Implementar un sistema de autenticación mediante JWT que permita iniciar sesión como administrador o profesional.
+
+**Problema detectado:**
+
+Durante las pruebas, el usuario administrador no podía visualizar todos los pacientes, profesionales, turnos, prestaciones, pagos e informes.
+
+**Intervención humana:**
+
+Se identificaron las funcionalidades que no aparecían en la interfaz y se proporcionó el código de autenticación y del dashboard para su revisión.
+
+**Prompt refinado:**
+
+Revisar la autenticación, el rol del usuario actual y las restricciones de acceso del frontend y backend. El administrador debe acceder a todos los registros y el profesional únicamente a los registros autorizados.
+
+**Corrección realizada:**
+
+- Verificación del usuario autenticado mediante /auth/me.
+- Revisión del rol asignado.
+- Revisión de los permisos del administrador.
+- Comprobación de las restricciones de los profesionales.
+
+**Resultado:**
+
+Se verificó el acceso correcto según el rol del usuario.
+
+**Aprendizaje:**
+
+No es suficiente implementar autenticación. También es necesario verificar la autorización y realizar pruebas con diferentes roles.
+
+---
+
+### Caso 2 — Corrección de errores de tipado mediante Mypy
+
+**Prompt inicial:**
+
+Analizar el código fuente con Mypy y corregir los errores de tipado.
+
+**Problema detectado:**
+
+Mypy identificó ocho errores distribuidos en tres archivos:
+
+- base_repository.py
+- security.py
+- executor.py
+
+**Intervención humana:**
+
+Se ejecutó Mypy y se proporcionaron los mensajes de error y el contenido de los archivos afectados.
+
+**Prompt refinado:**
+
+Corregir los errores de tipado sin modificar las reglas de negocio, desactivar las comprobaciones de Mypy ni utilizar excepciones de tipado innecesarias.
+
+**Corrección realizada:**
+
+- Acceso dinámico al atributo is_active mediante getattr.
+- Validación de SECRET_KEY antes de utilizarla como string.
+- Separación de variables para los diferentes resultados del asistente IA.
+- Corrección posterior de un problema de indentación en auth_service.py.
+
+**Resultado:**
+
+Los controles de calidad fueron aprobados posteriormente mediante GitHub Actions.
+
+**Aprendizaje:**
+
+Un programa puede funcionar correctamente durante su ejecución y presentar errores de tipado estático. La revisión humana y las herramientas de análisis permiten mejorar la calidad del código.
+
+---
+
+### Caso 3 — Corrección del despliegue en Render
+
+**Prompt inicial:**
+
+Configurar Docker y desplegar NutriGestión en Render utilizando Supabase como base de datos externa.
+
+**Problema detectado:**
+
+El primer despliegue no finalizaba correctamente.
+
+Los logs mostraban:
+
+- HTTP 503 Service Unavailable en /health.
+- Timed Out.
+
+**Intervención humana:**
+
+Se revisaron los logs de Render y se proporcionaron los mensajes de error a la inteligencia artificial.
+
+**Prompt refinado:**
+
+Analizar los errores del Health Check y verificar la conexión entre Render y Supabase, sin desactivar los controles de disponibilidad ni modificar innecesariamente el código.
+
+**Corrección realizada:**
+
+- Revisión de la conexión a PostgreSQL.
+- Selección de Session Pooler en Supabase.
+- Actualización de DATABASE_URL en Render.
+- Ejecución de un nuevo despliegue.
+- Verificación del inicio de sesión y funcionamiento de la aplicación.
+
+**Resultado:**
+
+NutriGestión quedó disponible mediante una URL pública y se verificó su funcionamiento.
+
+**Aprendizaje:**
+
+Una aplicación que funciona localmente puede presentar problemas de conectividad en producción. Es necesario analizar los logs y considerar las características del entorno de despliegue.
+
+## 8. Evaluación del enfoque Human-in-the-Loop
+
+Los tres casos demuestran que la inteligencia artificial funciona como herramienta de asistencia y no como sustituto del desarrollador.
+
+El proceso de trabajo consistió en:
+
+1. Solicitar una propuesta.
+2. Revisar el resultado.
+3. Implementar la solución.
+4. Ejecutar pruebas.
+5. Identificar errores.
+6. Proporcionar información adicional.
+7. Refinar la propuesta.
+8. Verificar nuevamente el funcionamiento.
+
+La intervención humana permitió detectar errores, ajustar las soluciones y comprobar que las implementaciones respetaran los requerimientos del proyecto.

@@ -58,6 +58,12 @@ Respetar la arquitectura modular en capas:
 - Centralizar las reglas de negocio en los servicios.
 - Centralizar las consultas SQL en los repositorios.
 - Validar los datos mediante Pydantic.
+- Respetar los estándares de estilo PEP 8.
+- Utilizar snake_case para funciones y variables.
+- Utilizar PascalCase para nombres de clases.
+- Utilizar MAYUSCULAS para constantes.
+- Mantener una indentación de cuatro espacios.
+- Organizar las importaciones por grupos.
 
 ## 5. Base de datos
 

@@ -1,0 +1,42 @@
+flowchart TD
+    U[Usuario] --> UI[Frontend HTML CSS JavaScript]
+
+    UI -->|HTTP REST JSON| API[FastAPI Routers]
+
+    API --> AUTH[Autenticacion JWT]
+    AUTH --> PERM[Control de roles y permisos]
+
+    API --> SC[Pydantic Schemas]
+    API --> S[Services]
+
+    S --> RN[Reglas de negocio]
+    S --> R[Repositories]
+
+    R --> M[Modelos SQLAlchemy 2.0]
+    M --> DB[(PostgreSQL Supabase)]
+
+    S --> AI[Asistente IA]
+    AI --> G[Gemini API]
+    AI --> FC[Function Calling]
+    FC --> RS[ReporteService]
+    RS --> R
+
+    DEV[Desarrollador] --> GH[GitHub]
+    GH --> CI[GitHub Actions]
+
+    CI --> T[Pytest]
+    CI --> B[Bandit]
+    CI --> MY[Mypy]
+
+    GH --> REN[Render]
+    REN --> D[Docker]
+    D --> API
+
+    style UI fill:#DCE8F2,color:#243447
+    style API fill:#E8DFF2,color:#243447
+    style S fill:#DCEBDD,color:#243447
+    style R fill:#F5E8CE,color:#243447
+    style DB fill:#DCEBDD,color:#243447
+    style AI fill:#E8DFF2,color:#243447
+    style G fill:#E8DFF2,color:#243447
+    style REN fill:#DCE8F2,color:#243447
