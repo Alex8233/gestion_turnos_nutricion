@@ -1,36 +1,244 @@
-# Bitácora de prompts
+# Bitácora de prompts — NutriGestión
 
-## Prompt 1 - Planificación inicial
+## 1. Objetivo
 
-### Objetivo
+Documentar el uso de inteligencia artificial durante la planificación, desarrollo, testing, corrección de errores y despliegue del sistema NutriGestión.
 
-Definir la arquitectura y las tecnologías del sistema
-de gestión de turnos y atención nutricional.
+Los prompts presentados son reconstrucciones representativas de las solicitudes realizadas durante el desarrollo.
 
-### Prompt utilizado
+## 2. Registro de prompts
 
-Necesito desarrollar el trabajo práctico utilizando
-como referencia el repositorio del profesor y mi
-base de datos de gestión de turnos nutricionales.
+### Prompt 01 — Planificación del proyecto
 
-### Resultado obtenido
+**Solicitud:** Planificar el desarrollo de un sistema de gestión de turnos y atención nutricional utilizando una arquitectura modular en capas.
 
-Se propuso una arquitectura modular utilizando
-Python, FastAPI, SQLAlchemy, PostgreSQL y Supabase.
+**Resultado:** Definición de tecnologías, estructura de carpetas y etapas de desarrollo.
 
-### Revisión humana
+### Prompt 02 — Diseño de base de datos
 
-Se decidió utilizar Supabase en lugar de MySQL
-para seguir el entorno utilizado durante la cursada.
+**Solicitud:** Adaptar la base de datos del trabajo integrador anterior a PostgreSQL y Supabase.
 
-### Estado
+**Resultado:** Implementación de tablas, relaciones, claves primarias, claves foráneas y restricciones.
 
-Aprobado.
+### Prompt 03 — Modelos SQLAlchemy
 
-## Prompt 2
+**Solicitud:** Crear los modelos correspondientes a las entidades de la base de datos.
 
-Pendiente.
+**Resultado:** Implementación de modelos ORM y relaciones entre entidades.
 
-## Prompt 3
+### Prompt 04 — Schemas Pydantic
 
-Pendiente.
+**Solicitud:** Crear esquemas para validar los datos de entrada y salida de la API.
+
+**Resultado:** Implementación de validaciones, campos obligatorios y restricciones de tipos.
+
+### Prompt 05 — Repositorios
+
+**Solicitud:** Implementar una capa de acceso a datos reutilizable.
+
+**Resultado:** Creación de repositorios, consultas específicas, paginación, borrado lógico y restauración.
+
+### Prompt 06 — Servicios y reglas de negocio
+
+**Solicitud:** Implementar los servicios respetando las reglas de negocio del sistema.
+
+**Resultado:** Validación de registros duplicados, relaciones, permisos, transacciones y manejo de excepciones.
+
+### Prompt 07 — API REST
+
+**Solicitud:** Crear los endpoints de FastAPI para las entidades del sistema.
+
+**Resultado:** Implementación de routers, solicitudes HTTP y documentación Swagger.
+
+### Prompt 08 — Autenticación
+
+**Solicitud:** Implementar un sistema de inicio de sesión seguro mediante JWT.
+
+**Resultado:** Hashing de contraseñas con Argon2, generación de tokens y validación de usuarios.
+
+### Prompt 09 — Roles y permisos
+
+**Solicitud:** Diferenciar los permisos de administrador y profesional.
+
+**Resultado:** Restricción de acceso a pacientes, turnos, prestaciones, pagos e informes según el usuario autenticado.
+
+### Prompt 10 — Gestión de turnos
+
+**Solicitud:** Implementar reservas, reprogramaciones, cancelaciones y control de horarios.
+
+**Resultado:** Validación de superposición de turnos, fechas, estados y disponibilidad profesional.
+
+### Prompt 11 — Prestaciones y pagos
+
+**Solicitud:** Implementar el módulo financiero del sistema.
+
+**Resultado:** Registro de prestaciones, pagos parciales y totales, cálculo de saldos y control de importes.
+
+### Prompt 12 — Informes
+
+**Solicitud:** Generar informes estadísticos y financieros respetando los permisos de cada usuario.
+
+**Resultado:** Consultas de turnos por estado, profesional y modalidad, ingresos y prestaciones con saldo pendiente.
+
+### Prompt 13 — Frontend
+
+**Solicitud:** Crear una interfaz web utilizando HTML, CSS y JavaScript.
+
+**Resultado:** Implementación del login, panel principal, navegación y módulos administrativos.
+
+### Prompt 14 — Corrección de permisos
+
+**Solicitud:** Corregir los problemas de visualización de registros y funcionalidades según el rol del usuario.
+
+**Resultado:** Revisión de la autenticación, identificación del usuario actual y verificación de los permisos.
+
+### Prompt 15 — Integración con Gemini
+
+**Solicitud:** Incorporar un asistente de inteligencia artificial para consultar información administrativa, estadística y financiera.
+
+**Resultado:** Implementación de Gemini mediante Function Calling y herramientas de solo lectura.
+
+### Prompt 16 — Corrección del modelo Gemini
+
+**Problema:** El modelo gemini-2.5-flash-lite devolvía un error HTTP 404.
+
+**Solicitud:** Identificar el problema y configurar un modelo disponible.
+
+**Resultado:** Actualización a gemini-3.5-flash-lite y verificación de la conexión.
+
+### Prompt 17 — Seguridad del asistente IA
+
+**Solicitud:** Restringir el acceso del asistente a la información autorizada.
+
+**Resultado:** Aplicación de permisos mediante ReporteService, herramientas autorizadas y restricciones sobre modificaciones de datos.
+
+### Prompt 18 — Testing automatizado
+
+**Solicitud:** Crear pruebas automatizadas para los servicios, repositorios y endpoints.
+
+**Resultado:** Implementación de pruebas mediante Pytest, fixtures, mocks y TestClient.
+
+### Prompt 19 — Cobertura de código
+
+**Solicitud:** Medir la cobertura de las pruebas automatizadas y alcanzar un mínimo del 80%.
+
+**Resultado:** Incorporación de Pytest-cov y configuración del umbral mínimo de cobertura.
+
+### Prompt 20 — Análisis de seguridad
+
+**Solicitud:** Analizar el código fuente mediante Bandit.
+
+**Problema:** Bandit identificó token_type="bearer" como una posible contraseña escrita directamente en el código.
+
+**Resultado:** Identificación y documentación del falso positivo B106.
+
+### Prompt 21 — Análisis estático de tipos
+
+**Solicitud:** Ejecutar Mypy y corregir los errores encontrados.
+
+**Problema:** Se detectaron ocho errores de tipado en tres archivos.
+
+**Resultado:** Corrección de base_repository.py, security.py y executor.py, conservando las reglas de negocio.
+
+### Prompt 22 — Integración continua
+
+**Solicitud:** Configurar GitHub Actions para ejecutar automáticamente los controles de calidad.
+
+**Resultado:** Creación del workflow ci.yml con Pytest, cobertura mínima, Bandit y Mypy.
+
+### Prompt 23 — Dependencia faltante
+
+**Problema:** GitHub Actions no podía ejecutar las pruebas debido a la ausencia de email-validator.
+
+**Solicitud:** Identificar y corregir la dependencia faltante.
+
+**Resultado:** Incorporación de email-validator en requirements.txt y nueva ejecución de GitHub Actions.
+
+### Prompt 24 — Docker
+
+**Solicitud:** Configurar Docker para ejecutar NutriGestión en un contenedor.
+
+**Resultado:** Creación de Dockerfile, .dockerignore y docker-compose.yml.
+
+### Prompt 25 — Despliegue en Render
+
+**Solicitud:** Publicar NutriGestión en Internet mediante Render.
+
+**Resultado:** Configuración del servicio web, integración con GitHub y variables de entorno.
+
+### Prompt 26 — Error de conexión con Supabase
+
+**Problema:** Render devolvía HTTP 503 en /health y finalizaba el despliegue por tiempo de espera.
+
+**Solicitud:** Identificar y solucionar el problema de conexión.
+
+**Resultado:** Configuración de la conexión mediante Session Pooler de Supabase y actualización de DATABASE_URL en Render.
+
+Se verificó posteriormente el funcionamiento de la aplicación publicada.
+
+### Prompt 27 — Documentación técnica
+
+**Solicitud:** Documentar la arquitectura, instalación, funcionamiento y despliegue del sistema.
+
+**Resultado:** Elaboración de README.md, ARQUITECTURA.md, DESPLIEGUE_RENDER.md y render.yaml.
+
+### Prompt 28 — Instrucciones para agentes
+
+**Solicitud:** Actualizar AGENT.md con las convenciones, restricciones y metodología del proyecto.
+
+**Resultado:** Documentación de instrucciones generales para agentes de inteligencia artificial.
+
+### Prompt 29 — Skills
+
+**Solicitud:** Crear instrucciones reutilizables para las principales áreas del proyecto.
+
+**Resultado:** Definición de seis skills:
+
+- backend-development
+- database-management
+- automated-testing
+- security-review
+- ai-integration
+- deployment
+
+## 3. Metodología de utilización de inteligencia artificial
+
+Durante el desarrollo se utilizó inteligencia artificial como herramienta de asistencia para:
+
+- Planificar las etapas del proyecto.
+- Generar propuestas de código.
+- Comprender errores de programación.
+- Revisar reglas de negocio.
+- Crear pruebas automatizadas.
+- Analizar problemas de seguridad.
+- Configurar herramientas de despliegue.
+- Elaborar documentación técnica.
+
+Las propuestas fueron revisadas, incorporadas y verificadas de manera incremental.
+
+## 4. Validación humana
+
+El código generado mediante inteligencia artificial fue sometido a revisiones y pruebas durante el desarrollo.
+
+Se realizaron verificaciones mediante:
+
+- Swagger.
+- Interfaz web.
+- Pytest.
+- Bandit.
+- Mypy.
+- GitHub Actions.
+- Docker.
+- Render.
+
+## 5. Seguridad y privacidad
+
+No incorporar contraseñas, tokens, claves de API ni cadenas de conexión reales a esta bitácora.
+
+Utilizar datos ficticios durante el desarrollo y las pruebas.
+
+## 6. Conclusión
+
+La inteligencia artificial permitió asistir en la planificación, implementación, resolución de errores y documentación del proyecto.
+
+La validación humana y las pruebas automatizadas fueron necesarias para comprobar el funcionamiento de las soluciones propuestas.
